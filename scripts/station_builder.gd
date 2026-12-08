@@ -2,6 +2,7 @@
 extends RefCounted
 ## Low-poly station assembled from primitive meshes and box collisions at runtime and in the editor.
 const Interactable = preload("res://scripts/interactable.gd")
+const MemePoster = preload("res://scripts/meme_poster.gd")
 # Platform 03 railway, from the Kenney Train Kit. Measured out of the .glb vertex
 # buffers: each module is 1.000 wide, 0.100 tall, 4.000 long, rail heads at x = +/-0.30
 # (0.600 gauge), rails reaching both end faces so modules butt together seamlessly, and
@@ -371,6 +372,7 @@ func build(scene_root: Node3D) -> Dictionary:
 		"Platform lantern", Vector3(-2, 3.24, -6.9), Vector3(0.66, 0.16, 0.28), "off", false
 	)
 	dress_environment(train)
+	var posters := hang_posters()
 	return {
 		"door": door,
 		"entrance": entrance,
@@ -392,7 +394,8 @@ func build(scene_root: Node3D) -> Dictionary:
 		"platform_lamp": platform_lamp,
 		"materials": materials,
 		"railway": railway_group,
-		"clue": clue
+		"clue": clue,
+		"posters": posters
 	}
 
 
@@ -626,6 +629,49 @@ func grime_texture(texture_seed: int, tiled: bool) -> ImageTexture:
 			image.set_pixel(x, y, Color(shade, shade, shade, 1.0))
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
+
+
+func hang_posters() -> Array:
+	# Visual-only flyers. No collision, no extra OmniLights, interactable poses unchanged.
+	var posters: Array = []
+	var specs := [
+		{
+			"id": "cat_rose",
+			"pos": Vector3(-9.58, 0.0, 8.85),
+			"yaw": -PI / 2.0,
+			"frames": [
+				"res://memes/cat_rose_0.png",
+				"res://memes/cat_rose_1.png",
+				"res://memes/cat_rose_2.png",
+			],
+		},
+		{
+			"id": "sideeye_dog",
+			"pos": Vector3(5.18, 0.0, 8.35),
+			"yaw": -PI / 2.0,
+			"frames": [
+				"res://memes/sideeye_dog_0.png",
+				"res://memes/sideeye_dog_1.png",
+				"res://memes/sideeye_dog_2.png",
+			],
+		},
+		{
+			"id": "sad_cat",
+			"pos": Vector3(-9.58, 0.0, -5.45),
+			"yaw": -PI / 2.0,
+			"frames": [
+				"res://memes/sad_cat_0.png",
+				"res://memes/sad_cat_1.png",
+				"res://memes/sad_cat_2.png",
+			],
+		},
+	]
+	for spec in specs:
+		var poster = MemePoster.new()
+		poster.setup(spec["id"], spec["frames"], spec["pos"], spec["yaw"])
+		root.add_child(poster)
+		posters.append(poster)
+	return posters
 
 
 func dress_environment(train: Node3D) -> void:

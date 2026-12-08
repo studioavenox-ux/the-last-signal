@@ -12,6 +12,7 @@ signal settings_requested
 signal settings_closed
 signal volume_changed(value: float)
 signal sensitivity_changed(value: float)
+signal reduce_effects_changed(value: bool)
 
 const Joystick = preload("res://scripts/ui/touch_joystick.gd")
 const LookZone = preload("res://scripts/ui/look_zone.gd")
@@ -27,6 +28,7 @@ var ending: ColorRect
 var settings_screen: ColorRect
 var volume_slider: HSlider
 var sensitivity_slider: HSlider
+var reduce_box: CheckBox
 var chapter_number := 1
 var stamp_label: Label
 var objective_label: Label
@@ -177,12 +179,19 @@ func _ready() -> void:
 	)
 	volume_slider = slider(settings_panel, Vector2(0.1, 0.34), Vector2(0.9, 0.42), 0.0, 1.0)
 	volume_slider.value_changed.connect(func(value: float) -> void: volume_changed.emit(value))
-	text(settings_panel, "LOOK SENSITIVITY", Vector2(0.10, 0.48), Vector2(0.9, 0.55), 21, PALE)
-	sensitivity_slider = slider(settings_panel, Vector2(0.1, 0.57), Vector2(0.9, 0.65), 0.5, 1.7)
+	text(settings_panel, "LOOK SENSITIVITY", Vector2(0.10, 0.44), Vector2(0.9, 0.51), 21, PALE)
+	sensitivity_slider = slider(settings_panel, Vector2(0.1, 0.52), Vector2(0.9, 0.59), 0.5, 1.7)
 	sensitivity_slider.value_changed.connect(
 		func(value: float) -> void: sensitivity_changed.emit(value)
 	)
-	button(settings_panel, "BACK", Vector2(0.55, 0.76), Vector2(0.9, 0.9)).pressed.connect(
+	reduce_box = CheckBox.new()
+	place(reduce_box, Vector2(0.10, 0.62), Vector2(0.90, 0.72))
+	reduce_box.text = "REDUCE SUDDEN AUDIO + VISUAL"
+	reduce_box.add_theme_font_size_override("font_size", 18)
+	reduce_box.add_theme_color_override("font_color", PALE)
+	reduce_box.toggled.connect(func(value: bool) -> void: reduce_effects_changed.emit(value))
+	settings_panel.add_child(reduce_box)
+	button(settings_panel, "BACK", Vector2(0.55, 0.78), Vector2(0.9, 0.92)).pressed.connect(
 		func() -> void: settings_closed.emit()
 	)
 	settings_screen.visible = false
@@ -257,9 +266,10 @@ func open_document(heading: String, body: String) -> void:
 	hud.visible = false
 
 
-func show_settings(saved_volume: float, saved_sensitivity: float) -> void:
+func show_settings(saved_volume: float, saved_sensitivity: float, saved_reduce: bool = false) -> void:
 	volume_slider.set_value_no_signal(saved_volume)
 	sensitivity_slider.set_value_no_signal(saved_sensitivity)
+	reduce_box.set_pressed_no_signal(saved_reduce)
 	settings_screen.visible = true
 
 

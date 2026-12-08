@@ -107,6 +107,10 @@ func run_route() -> void:
 		preview_station.find_children("*", "OmniLight3D", true, false).size() == 4,
 		"station preview did not build all four station lights"
 	)
+	require(
+		preview_station.find_children("MemePoster_*", "Node3D", false, false).size() == 3,
+		"station preview is missing meme posters"
+	)
 	preview.queue_free()
 	await process_frame
 
@@ -129,9 +133,37 @@ func run_route() -> void:
 	require(scene.state == "settings" and scene.ui.settings_screen.visible, "title settings failed")
 	scene.close_settings()
 	require(scene.state == "title", "settings did not return to title")
+	require(scene.world["posters"].size() == 3, "game is missing meme posters")
+	require(
+		scene.find_children("*", "OmniLight3D", true, false).size() == 4,
+		"meme posters added extra OmniLights"
+	)
 	scene.start_game()
 	require(scene.state == "reading", "intro should be readable")
 	scene.close_document()
+	var posters: Array = scene.world["posters"]
+	require(posters[0].poster_id == "cat_rose", "waiting-room poster is not the cat with rose")
+	require(posters[1].poster_id == "sideeye_dog", "maintenance poster is not the side-eye dog")
+	require(posters[2].poster_id == "sad_cat", "platform poster is not the sad cat")
+	scene.player.position = Vector3(-8.2, 0.08, 8.85)
+	scene.player.rotation.y = -PI / 2.0
+	scene.player.camera.rotation.x = 0.0
+	await process_frame
+	require(posters[0].fired, "waiting-room poster did not fire on look + proximity")
+	require(scene.audio.sting_count == 1, "surprise sting did not play")
+	await process_frame
+	require(scene.audio.sting_count == 1, "waiting-room poster fired more than once")
+	scene.set_reduce_effects(true)
+	scene.player.position = Vector3(7.0, 0.08, 8.35)
+	scene.player.rotation.y = -PI / 2.0
+	scene.player.camera.rotation.x = 0.0
+	await process_frame
+	require(posters[1].fired, "maintenance poster did not fire while reduced")
+	require(scene.audio.sting_count == 1, "reduced effects still played a sting")
+	require(not posters[1].surprising, "reduced effects still flashed the flyer")
+	scene.set_reduce_effects(false)
+	scene.player.position = Vector3(0, 0.08, 8.7)
+	scene.player.rotation.y = 0.0
 	scene.ui.joystick.finger = 7
 	scene.ui.joystick.value = Vector2(1, 0)
 	scene.toggle_pause()

@@ -27,8 +27,10 @@ class ProjectSmokeTests(unittest.TestCase):
         connected = set(re.findall(r'ui\.([a-z_]+)\.connect\(', game))
         declared = set(re.findall(r'(?m)^signal ([a-z_]+)', hud))
         self.assertFalse(connected - declared)
-        for name in ['footstep', 'signal_chirp', 'set_volume']:
+        for name in ['footstep', 'signal_chirp', 'surprise_sting', 'set_volume']:
             self.assertIn(f'func {name}(', audio)
+        self.assertIn('reduce_effects_changed', game)
+        self.assertIn('func set_reduce_effects(', game)
 
     def test_main_scene_mobile_and_inputs(self):
         cfg = (ROOT / 'project.godot').read_text()

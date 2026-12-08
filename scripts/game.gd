@@ -5,6 +5,7 @@ const StationBuilder = preload("res://scripts/station_builder.gd")
 const PlayerController = preload("res://scripts/player.gd")
 const Hud = preload("res://scripts/ui/game_hud.gd")
 const AmbientAudio = preload("res://scripts/ambient_audio.gd")
+const MemeEaster = preload("res://scripts/meme_easter.gd")
 const Story = preload("res://scripts/story_text.gd")
 const ORDER := ["3", "1", "2"]
 const SETTINGS_PATH := "user://settings.cfg"
@@ -33,6 +34,8 @@ var step_clock := 0.0
 var arrival_tween: Tween
 var volume := 0.65
 var look_scale := 1.0
+var reduce_effects := false
+var easter
 
 
 func _ready() -> void:
@@ -56,8 +59,13 @@ func _ready() -> void:
 	ui.settings_closed.connect(close_settings)
 	ui.volume_changed.connect(set_volume)
 	ui.sensitivity_changed.connect(set_sensitivity)
+	ui.reduce_effects_changed.connect(set_reduce_effects)
 	audio = AmbientAudio.new()
 	add_child(audio)
+	easter = MemeEaster.new()
+	easter.name = "MemeEaster"
+	add_child(easter)
+	easter.setup(world["posters"], audio)
 	load_settings()
 	update_objective()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -407,7 +415,7 @@ func open_settings() -> void:
 	state = "settings"
 	ui.title_screen.visible = false
 	ui.pause_screen.visible = false
-	ui.show_settings(volume, look_scale)
+	ui.show_settings(volume, look_scale, reduce_effects)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -436,17 +444,28 @@ func set_sensitivity(value: float) -> void:
 	save_settings()
 
 
+func set_reduce_effects(value: bool) -> void:
+	reduce_effects = value
+	if easter != null:
+		easter.reduce_effects = reduce_effects
+	save_settings()
+
+
 func load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) == OK:
 		volume = clampf(float(config.get_value("audio", "volume", volume)), 0.0, 1.0)
 		look_scale = clampf(float(config.get_value("controls", "look", look_scale)), 0.5, 1.7)
+		reduce_effects = bool(config.get_value("comfort", "reduce_effects", false))
 	player.look_scale = look_scale
 	audio.set_volume(volume)
+	if easter != null:
+		easter.reduce_effects = reduce_effects
 
 
 func save_settings() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "volume", volume)
 	config.set_value("controls", "look", look_scale)
+	config.set_value("comfort", "reduce_effects", reduce_effects)
 	config.save(SETTINGS_PATH)

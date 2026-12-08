@@ -6,7 +6,8 @@
 | Procedural fallback sleepers and rails (`ProceduralTrackFallback`) | Original procedural GDScript in `scripts/station_builder.gd` | Project-original; no external asset |
 | 64 × 64 floor, wall and rust wear maps | Generated deterministically in `scripts/station_builder.gd` at runtime | Project-original; no external texture |
 | Aarav/Rohan narrative, documents, journal, chapter/ending text | Original project writing | Project-original; no external asset |
-| Rain-like noise, electrical hum, footsteps, signal cue | Original runtime synthesis in `scripts/ambient_audio.gd` | Project-original; no external asset |
+| Rain-like noise, electrical hum, footsteps, signal cue, meme surprise sting | Original runtime synthesis in `scripts/ambient_audio.gd` | Project-original; no external asset |
+| `memes/cat_rose*`, `memes/sideeye_dog*`, `memes/sad_cat*` (GIF + PNG frames) | Original generated stills, quantized to looping 256×256 GIF and three PNG frames for Godot | Project-original stand-ins. Not copies of third-party meme photographs. Godot 4.3 plays the PNG frames; the GIFs are the shipped source loops. |
 | `railroad-straight.glb`, `railroad-damaged-straight.glb`, `railroad-rail-straight.glb` | Railway modules at the repository root; containers report generator `UnityGLTF`, glTF 2.0 | Kenney **Train Kit (1.1)**, https://kenney.nl — Creative Commons Zero (CC0), per the root `License.txt`. Additional credit in that file: Guus Vermeulen, Tony Schaer. Credit is optional under CC0. |
 | `kenney/*.glb` building kit (6 modules) | Building-kit modules under `kenney/`; containers report generator `UnityGLTF`, glTF 2.0 | Kenney **Building Kit (1.0)**, https://kenney.nl — Creative Commons Zero (CC0), per `kenney/License.txt` |
 | `Textures/colormap.png` | Kenney Train Kit colormap (512 × 512) copied from the CC0 shorepine/kenney collection | Kenney, CC0 |
