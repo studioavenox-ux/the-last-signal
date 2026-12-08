@@ -55,6 +55,13 @@ class DressingTests(unittest.TestCase):
         self.assertNotIn("StaticBody3D", body)
         self.assertNotIn("collision", body.lower())
 
+    def test_railway_smoke_compares_world_space_bounds(self):
+        smoke = (ROOT / "tests/runtime_smoke.gd").read_text()
+        self.assertNotIn("affine_inverse", smoke)
+        self.assertIn("mesh.global_transform * mesh.get_aabb()", smoke)
+        self.assertIn("func require_unlocked", smoke)
+        self.assertIn('LAID_TRACK := [', smoke)
+
 
 if __name__ == "__main__":
     unittest.main()

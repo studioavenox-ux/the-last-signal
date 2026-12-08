@@ -105,3 +105,55 @@ Do not edit gameplay to “match” screenshots without filing a defect.
 - `kenney/train/`, `kenney/factory/`, `kenney/furniture/`, extra building GLBs
 - `Textures/colormap.png`, `kenney/Textures/colormap.png`
 - `docs/ASSETS.md`, `docs/MISSION_03_*.md`, `docs/NIRVA_HALT_ART_DIRECTION.md`, `kenney/README.md`
+
+---
+
+## 9. Mission 03B — QA defect repair
+
+Hermes's original findings (APEX, as stated in the M03B brief; no Gmail copy on the connected mailbox):
+
+1. `tests/runtime_smoke.gd` `laid_bounds()` failed railway x/z/y assertions after M03.
+2. Gate/entrance collision still needed runtime proof, not name-only source checks.
+3. Repeated `ERROR: Parameter "t" is null` during headless import with the dummy renderer.
+
+### 9.1 Railway smoke mismatch — root cause
+
+`LAID_TRACK` is **world-space** metres of each module on Platform 03 (same numbers as `tests/test_railway.py`). `laid_bounds()` transformed each mesh AABB into the **track wrapper's local space** via `track.global_transform.affine_inverse() * (mesh.global_transform * mesh.get_aabb())`. After `_rebase()` that local box is about 1×0.1×4 m around the origin, so it cannot match world x 6.6–9.4 / z −33.6–0. **The railway placement was not shown to be wrong.** Gauge, scale, piece order, bed, and train alignment were not changed in M03B.
+
+### 9.2 Test-harness repair
+
+`laid_bounds()` now unions `mesh.global_transform * mesh.get_aabb()` (world AABBs) and still compares them to the existing `LAID_TRACK` table. Offline guard: `test_dressing.DressingTests.test_railway_smoke_compares_world_space_bounds`.
+
+### 9.3 Collision verification
+
+Preserved: named `CollisionShape3D`, type search in `unlock_door()`, `set_deferred("disabled", true)`.
+
+Smoke now waits two frames after unlock (deferred disable) and calls `require_unlocked()` which asserts `collision_layer == 0`, `shape.disabled`, and `visible == false` on both the Platform Three gate and the sealed entrance. Raycast-not-hitting-the-gate remains.
+
+This still needs a Godot run on APEX to prove physics.
+
+### 9.4 Renderer investigation (`Parameter "t" is null`)
+
+Could not reproduce here: Godot is still absent.
+
+Upstream evidence matching the exact dummy-renderer stack:
+
+- Godot issue [#108994](https://github.com/godotengine/godot/issues/108994): GLTF/3D scene headless import calls `texture->get_image()` → `RendererDummy::TextureStorage::texture_2d_get` → `ERROR: Parameter "t" is null.` Reproduced in **4.4.1-stable** (the README-recommended version). Introduced by editor cache-image generation (#96544). Not reproduced in 4.3.stable. Fixed later in #109116.
+- Related: dummy `texture_owner` is not thread-safe under `--headless` ([#124139](https://github.com/godotengine/godot/issues/124139)).
+
+**Classification:** engine dummy-renderer limitation on Godot 4.4.x headless GLTF import, not a missing project colormap (those URIs resolve on disk) and not a reason to delete Kenney GLBs. Do not suppress the error. Hermes should confirm import still finishes and `.godot/imported` exists for the GLBs; if 4.4.1 is required, treat the ERROR as known-engine until a patched editor is used.
+
+### 9.5 Regression results (this worker)
+
+```
+python3 -m unittest discover -s tests -v
+# Ran 43 tests in 0.086s  OK
+
+godot --headless --path . --editor --quit
+# not run — godot not on PATH; GitHub release CDN 302 to objects.githubusercontent.com
+
+godot --headless --path . --script res://tests/runtime_smoke.gd
+# not run — same
+```
+
+M03 is still **not accepted**. Hermes must re-run smoke on APEX.

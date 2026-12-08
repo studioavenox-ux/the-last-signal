@@ -56,18 +56,37 @@ func check_railway(scene: Node) -> void:
 
 
 func laid_bounds(track: Node3D) -> AABB:
+	## Union of each MeshInstance3D AABB in **world** space. LAID_TRACK is also
+	## world-space (x/z of the Platform 03 bed). Do not inverse the wrapper
+	## transform: that compared local module metres against world metres.
 	var total := AABB()
 	var found := false
 	for surface in track.find_children("*", "MeshInstance3D", true, false):
 		var mesh: MeshInstance3D = surface
 		if mesh.mesh == null:
 			continue
-		var local: AABB = track.global_transform.affine_inverse() * (
-			mesh.global_transform * mesh.get_aabb()
-		)
-		total = local if not found else total.merge(local)
+		var world: AABB = mesh.global_transform * mesh.get_aabb()
+		total = world if not found else total.merge(world)
 		found = true
 	return total
+
+
+func collision_shape_of(body: Node) -> CollisionShape3D:
+	var named := body.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if named != null:
+		return named
+	var found: Array = body.find_children("*", "CollisionShape3D", false, false)
+	if found.is_empty():
+		return null
+	return found[0] as CollisionShape3D
+
+
+func require_unlocked(body: Node, label: String) -> void:
+	require(body.collision_layer == 0, "%s collision_layer still blocking" % label)
+	var shape := collision_shape_of(body)
+	require(shape != null, "%s has no CollisionShape3D" % label)
+	require(shape.disabled, "%s CollisionShape3D still enabled" % label)
+	require(not body.visible, "%s mesh still visible" % label)
 
 
 func run_route() -> void:
@@ -151,6 +170,8 @@ func run_route() -> void:
 	scene.activate(scene.world["door"])
 	require(scene.door_open, "gate did not open")
 	await process_frame
+	await process_frame
+	require_unlocked(scene.world["door"], "gate")
 	scene.player.ray.force_raycast_update()
 	require(scene.player.ray.get_collider() != scene.world["door"], "gate still blocks ray")
 	scene.activate(scene.world["phone"])
@@ -158,7 +179,9 @@ func run_route() -> void:
 	require(scene.arrival_started and scene.chapter == 4, "train call failed")
 	scene.activate(scene.world["override"])
 	require(scene.override_cut, "speaker cut-off failed")
-	require(not scene.world["entrance"].visible, "exit did not unlock")
+	await process_frame
+	await process_frame
+	require_unlocked(scene.world["entrance"], "entrance")
 	await create_timer(6.2).timeout
 	require(scene.state == "ending" and scene.ui.ending.visible, "ending did not display")
 	print("ROUTE TEST PASS: title -> four chapters -> wrong/reset -> solution -> ending")
