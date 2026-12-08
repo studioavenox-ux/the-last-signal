@@ -1,6 +1,7 @@
 # Nirva Halt — art direction
 
-**Setting:** Fictional Nirva Halt. 11:47 PM. Heavy monsoon. Closed twelve years.  
+**Setting:** Fictional Nirva Halt. 11:47 PM. Heavy monsoon. Closed twelve years.
+
 **Style:** Stylized realism. Recognisable station proportions, worn materials, no cartoon kitsch and no neon.
 
 ## Identity
