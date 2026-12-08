@@ -249,7 +249,15 @@ func unlock_door(item: Node) -> void:
 	item.set("enabled", false)
 	item.visible = false
 	item.collision_layer = 0
-	item.get_node("CollisionShape3D").set_deferred("disabled", true)
+	# object() names this child; fall back to a type search so a nameless shape
+	# cannot leave the gate or entrance solid after the mesh is hidden.
+	var shape := item.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if shape == null:
+		var found: Array = item.find_children("*", "CollisionShape3D", false, false)
+		if not found.is_empty():
+			shape = found[0] as CollisionShape3D
+	if shape != null:
+		shape.set_deferred("disabled", true)
 
 
 func start_arrival() -> void:
@@ -261,7 +269,7 @@ func start_arrival() -> void:
 	arrival_tween = create_tween()
 	arrival_tween.tween_property(world["train"], "position:z", 0.0, 8.0)
 	world["override"].enabled = true
-	player.look_at(Vector3(8.1, player.global_position.y, -10.4), Vector3.UP)
+	player.look_at(Vector3(8.0, player.global_position.y, -10.4), Vector3.UP)
 	player.camera.rotation.x = 0.0
 	audio.signal_chirp()
 	ui.flash("The rails are humming. Find the speaker cut-off near the phone.", 7.0)

@@ -96,6 +96,15 @@ func run_route() -> void:
 	await process_frame
 	require(scene.state == "title", "title did not open")
 	require(scene.world["materials"]["floor"].albedo_texture != null, "wear texture missing")
+	require(
+		scene.world["door"].get_node_or_null("CollisionShape3D") != null,
+		"gate CollisionShape3D is unnamed"
+	)
+	require(
+		scene.world["entrance"].get_node_or_null("CollisionShape3D") != null,
+		"entrance CollisionShape3D is unnamed"
+	)
+	require(scene.world["train"].get_node_or_null("Train03 loco") != null, "upgraded loco missing")
 	check_railway(scene)
 	scene.open_settings()
 	require(scene.state == "settings" and scene.ui.settings_screen.visible, "title settings failed")

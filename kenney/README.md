@@ -6,11 +6,14 @@ Authored at **1 unit = 1 m**: 2 m square modules, 1.200 m and 2.400 m wall heigh
 | File | Measured bounds (X, Y, Z) | Tris | Used in game |
 | --- | --- | --- | --- |
 | `wall-low.glb` | 0.100 × 1.200 × 2.000 | 10 | **Yes** — trackside parapet, 6 instances |
-| `border.glb` | 0.200 × 0.300 × 2.000 | 20 | No |
-| `roof-flat-center.glb` | 2.000 × 0.100 × 2.000 | 12 | No |
-| `wall-corner.glb` | 2.000 × 2.400 × 2.000 | 16 | No |
-| `wall-doorway-square.glb` | 0.200 × 2.400 × 2.000 | 64 | No |
-| `wall-window-square.glb` | 0.200 × 2.400 × 2.000 | 94 + 4 | No |
+| `border.glb` | 0.200 × 0.300 × 2.000 | 20 | No — kept as kit completeness |
+| `roof-flat-center.glb` | 2.000 × 0.100 × 2.000 | 12 | **Yes** — platform canopy bays |
+| `wall-corner.glb` | 2.000 × 2.400 × 2.000 | 16 | No — kept as kit completeness |
+| `wall-doorway-square.glb` | 0.200 × 2.400 × 2.000 | 64 | **Yes** — sealed-entrance frame |
+| `wall-window-square.glb` | 0.200 × 2.400 × 2.000 | 94 + 4 | **Yes** — waiting-room window frame |
+| `column.glb` | 0.500 × 2.400 × 0.500 | 26 | **Yes** — canopy columns |
+| `gutter-vertical.glb` | 0.308 × 2.000 × 0.308 | 72 | **Yes** — exterior downpipes |
+| `detail-pipe.glb` | 0.434 × 0.428 × 0.434 | 56 | **Yes** — exterior pipe fitting |
 
 ## What is instanced
 

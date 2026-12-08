@@ -44,41 +44,55 @@ func build(scene_root: Node3D) -> Dictionary:
 	root.name = "NirvaHalt"
 	scene_root.add_child(root)
 	materials = {
-		"floor": mat(Color(0.13, 0.19, 0.20)),
-		"wall": mat(Color(0.19, 0.25, 0.25)),
-		"stripe": mat(Color(0.28, 0.36, 0.34)),
-		"dark": mat(Color(0.035, 0.07, 0.085)),
-		"metal": mat(Color(0.26, 0.32, 0.32)),
-		"rust": mat(Color(0.37, 0.22, 0.13)),
-		"paper": mat(Color(0.72, 0.62, 0.43)),
-		"amber": mat(Color(0.96, 0.55, 0.16), true),
-		"teal": mat(Color(0.25, 0.72, 0.69), true),
-		"off": mat(Color(0.10, 0.13, 0.13)),
-		"glass": mat(Color(0.12, 0.31, 0.34)),
-		"water": mat(Color(0.10, 0.24, 0.27)),
-		"ballast": mat(Color(0.21, 0.20, 0.19)),
-		"rail_steel": mat(Color(0.46, 0.48, 0.50))
+		"floor": mat(Color(0.11, 0.14, 0.15), false, 0.42, 0.04),
+		"wall": mat(Color(0.22, 0.31, 0.31), false, 0.84, 0.0),
+		"stripe": mat(Color(0.30, 0.38, 0.36), false, 0.76, 0.0),
+		"dark": mat(Color(0.03, 0.05, 0.06), false, 0.9, 0.08),
+		"metal": mat(Color(0.22, 0.24, 0.25), false, 0.48, 0.62),
+		"rust": mat(Color(0.42, 0.22, 0.12), false, 0.86, 0.18),
+		"paper": mat(Color(0.68, 0.58, 0.40), false, 0.92, 0.0),
+		"amber": mat(Color(0.96, 0.55, 0.16), true, 0.4, 0.0),
+		"teal": mat(Color(0.28, 0.62, 0.58), true, 0.45, 0.0),
+		"off": mat(Color(0.10, 0.13, 0.13), false, 0.7, 0.0),
+		"glass": mat(Color(0.10, 0.22, 0.24), false, 0.12, 0.22),
+		"water": mat(Color(0.08, 0.18, 0.20), false, 0.08, 0.28),
+		"ballast": mat(Color(0.20, 0.18, 0.16), false, 0.95, 0.0),
+		"rail_steel": mat(Color(0.40, 0.42, 0.44), false, 0.32, 0.72),
+		"wood": mat(Color(0.28, 0.18, 0.10), false, 0.88, 0.0),
+		"plaster": mat(Color(0.34, 0.40, 0.38), false, 0.9, 0.0),
+		"moss": mat(Color(0.10, 0.16, 0.09), false, 0.96, 0.0),
+		"navy": mat(Color(0.04, 0.07, 0.11), false, 0.7, 0.0)
 	}
-	# Three tiny deterministic textures add wear without external assets or import dependencies.
+	# Tiny deterministic wear maps. UV scale is set so 64 px tiles read as wet concrete.
 	materials["floor"].albedo_texture = grime_texture(31, true)
 	materials["wall"].albedo_texture = grime_texture(47, false)
 	materials["rust"].albedo_texture = grime_texture(89, false)
-	materials["floor"].roughness = 0.53
-	materials["water"].roughness = 0.18
-	materials["water"].metallic = 0.13
+	materials["plaster"].albedo_texture = grime_texture(61, false)
+	materials["wood"].albedo_texture = grime_texture(17, true)
+	materials["floor"].uv1_scale = Vector3(6, 6, 6)
+	materials["wall"].uv1_scale = Vector3(4, 3, 4)
+	materials["glass"].transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	materials["glass"].albedo_color.a = 0.55
 	var env := WorldEnvironment.new()
 	var sky := Environment.new()
 	sky.background_mode = Environment.BG_COLOR
-	sky.background_color = Color(0.015, 0.039, 0.05)
+	sky.background_color = Color(0.012, 0.028, 0.045)
 	sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	sky.ambient_light_color = Color(0.32, 0.46, 0.49)
-	sky.ambient_light_energy = 0.32
-	# Fog is an optional desktop accent; Compatibility/mobile renderers may omit it.
-	sky.fog_enabled = not OS.has_feature("mobile")
-	sky.fog_light_color = Color(0.07, 0.16, 0.18)
-	sky.fog_density = 0.012
+	sky.ambient_light_color = Color(0.22, 0.32, 0.40)
+	sky.ambient_light_energy = 0.22
+	# Cheap Compatibility fog doubles as monsoon mist on desktop and mobile.
+	sky.fog_enabled = true
+	sky.fog_light_color = Color(0.05, 0.10, 0.14)
+	sky.fog_density = 0.018 if OS.has_feature("mobile") else 0.022
 	env.environment = sky
 	root.add_child(env)
+	var moon := DirectionalLight3D.new()
+	moon.name = "Moonlight"
+	moon.light_color = Color(0.45, 0.58, 0.72)
+	moon.light_energy = 0.18
+	moon.shadow_enabled = false
+	moon.rotation_degrees = Vector3(-48.0, 32.0, 0.0)
+	root.add_child(moon)
 
 	# Four readable zones: hall in the middle, waiting left, maintenance right, platform ahead.
 	box("Concourse floor", Vector3(0, -0.15, 5.5), Vector3(20, 0.3, 11), "floor")
@@ -356,6 +370,7 @@ func build(scene_root: Node3D) -> Dictionary:
 	var platform_lamp := box(
 		"Platform lantern", Vector3(-2, 3.24, -6.9), Vector3(0.66, 0.16, 0.28), "off", false
 	)
+	dress_environment(train)
 	return {
 		"door": door,
 		"entrance": entrance,
@@ -503,10 +518,13 @@ func _reskin(node: Node3D, material_name: String) -> void:
 			_reskin(child, material_name)
 
 
-func mat(color: Color, glowing: bool = false) -> StandardMaterial3D:
+func mat(
+	color: Color, glowing: bool = false, roughness: float = 0.78, metallic: float = 0.0
+) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.78
+	material.roughness = roughness
+	material.metallic = metallic
 	if glowing:
 		material.emission_enabled = true
 		material.emission = color
@@ -555,6 +573,7 @@ func object(
 	body.collision_layer = 2
 	body.collision_mask = 0
 	var shape := CollisionShape3D.new()
+	shape.name = "CollisionShape3D"
 	var collision_box := BoxShape3D.new()
 	collision_box.size = dimensions
 	shape.shape = collision_box
@@ -607,3 +626,325 @@ func grime_texture(texture_seed: int, tiled: bool) -> ImageTexture:
 			image.set_pixel(x, y, Color(shade, shade, shade, 1.0))
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
+
+
+func dress_environment(train: Node3D) -> void:
+	# Visual-only dressing. Collision boxes and interactable transforms stay unchanged.
+	_dress_wear()
+	_dress_waiting()
+	_dress_platform()
+	_dress_exterior()
+	_dress_maintenance()
+	_dress_train(train)
+	_monsoon_rain()
+
+
+func kit_prop(
+	path: String, title: String, pos: Vector3, yaw: float, scale: Vector3, material_name: String
+) -> bool:
+	if not ResourceLoader.exists(path):
+		return false
+	var resource := load(path)
+	if not (resource is PackedScene):
+		return false
+	var instance := (resource as PackedScene).instantiate() as Node3D
+	if instance == null:
+		return false
+	var wrapper := Node3D.new()
+	wrapper.name = title
+	wrapper.position = pos
+	wrapper.rotation.y = yaw
+	wrapper.scale = scale
+	root.add_child(wrapper)
+	wrapper.add_child(instance)
+	_rebase(instance)
+	_reskin(instance, material_name)
+	return true
+
+
+func _dress_wear() -> void:
+	# Floor-wall moss, extra monsoon puddles, peeling plaster. No collision.
+	for x in [-9.35, 9.35]:
+		box("Moss skirting", Vector3(x, 0.04, 5.5), Vector3(0.12, 0.08, 10.2), "moss", false)
+	box("Platform moss", Vector3(-9.35, 0.04, -6.5), Vector3(0.12, 0.08, 12.4), "moss", false)
+	for spot in [[0.8, 4.1], [-6.2, 6.8], [3.2, 3.6], [-1.1, -5.4], [-4.8, -9.6], [4.4, -3.2]]:
+		box(
+			"Monsoon puddle",
+			Vector3(spot[0], 0.016, spot[1]),
+			Vector3(1.35, 0.012, 0.72),
+			"water",
+			false
+		)
+	for z in [3.4, 7.8]:
+		box("Peeling plaster", Vector3(-9.52, 1.7, z), Vector3(0.05, 0.7, 1.1), "plaster", false)
+	box("Concourse stain", Vector3(0.4, 0.008, 6.4), Vector3(3.4, 0.01, 1.6), "dark", false)
+
+
+func _dress_waiting() -> void:
+	kit_prop(
+		"res://kenney/furniture/ceilingFan.glb",
+		"Waiting fan",
+		Vector3(-7.0, 3.42, 5.0),
+		0.0,
+		Vector3(2.4, 2.4, 2.4),
+		"metal"
+	)
+	kit_prop(
+		"res://kenney/furniture/ceilingFan.glb",
+		"Hall fan",
+		Vector3(0.0, 3.42, 5.5),
+		0.4,
+		Vector3(2.4, 2.4, 2.4),
+		"metal"
+	)
+	kit_prop(
+		"res://kenney/furniture/lampWall.glb",
+		"Waiting lamp",
+		Vector3(-9.35, 2.35, 4.0),
+		-PI / 2.0,
+		Vector3(1.8, 1.8, 1.8),
+		"amber"
+	)
+	kit_prop(
+		"res://kenney/furniture/books.glb",
+		"Log desk books",
+		Vector3(-7.55, 1.09, 8.2),
+		0.2,
+		Vector3(1.6, 1.6, 1.6),
+		"paper"
+	)
+	kit_prop(
+		"res://kenney/wall-window-square.glb",
+		"Waiting window frame",
+		Vector3(-9.55, 0.0, 6.3),
+		-PI / 2.0,
+		Vector3(1.0, 0.85, 0.85),
+		"metal"
+	)
+	box("Bench slat a", Vector3(-8.0, 0.56, 2.7), Vector3(2.2, 0.03, 0.12), "wood", false)
+	box("Bench slat b", Vector3(-8.0, 0.56, 4.2), Vector3(2.2, 0.03, 0.12), "wood", false)
+
+
+func _dress_platform() -> void:
+	kit_prop(
+		"res://kenney/column.glb",
+		"Canopy column a",
+		Vector3(-8.4, 0.0, -3.0),
+		0.0,
+		Vector3(0.5, 1.42, 0.5),
+		"rust"
+	)
+	kit_prop(
+		"res://kenney/column.glb",
+		"Canopy column b",
+		Vector3(-8.4, 0.0, -8.0),
+		0.0,
+		Vector3(0.5, 1.42, 0.5),
+		"rust"
+	)
+	kit_prop(
+		"res://kenney/roof-flat-center.glb",
+		"Canopy bay a",
+		Vector3(-2.0, 3.58, -3.0),
+		0.0,
+		Vector3(7.8, 1.0, 1.0),
+		"dark"
+	)
+	kit_prop(
+		"res://kenney/roof-flat-center.glb",
+		"Canopy bay b",
+		Vector3(-2.0, 3.58, -8.0),
+		0.0,
+		Vector3(7.8, 1.0, 1.0),
+		"dark"
+	)
+	kit_prop(
+		"res://kenney/factory/cone.glb",
+		"Platform cone",
+		Vector3(4.6, 0.0, -4.4),
+		0.0,
+		Vector3(1.0, 1.0, 1.0),
+		"amber"
+	)
+	kit_prop(
+		"res://kenney/furniture/trashcan.glb",
+		"Platform bin",
+		Vector3(-7.4, 0.0, -2.2),
+		0.0,
+		Vector3(1.0, 1.0, 1.0),
+		"rust"
+	)
+	kit_prop(
+		"res://kenney/furniture/cardboardBoxClosed.glb",
+		"Platform crate",
+		Vector3(-6.6, 0.0, -9.4),
+		0.3,
+		Vector3(2.2, 2.2, 2.2),
+		"wood"
+	)
+	box("Lamp head a", Vector3(-2.0, 3.08, -3.2), Vector3(0.22, 0.12, 0.22), "amber", false)
+	box("Lamp head b", Vector3(-2.0, 3.08, -9.8), Vector3(0.22, 0.12, 0.22), "off", false)
+	box("Signal cable", Vector3(5.25, 2.2, -8.0), Vector3(0.04, 1.4, 0.04), "rust", false)
+
+
+func _dress_exterior() -> void:
+	kit_prop(
+		"res://kenney/gutter-vertical.glb",
+		"Gutter left",
+		Vector3(-9.55, 0.0, 10.55),
+		0.0,
+		Vector3(1.0, 1.8, 1.0),
+		"rust"
+	)
+	kit_prop(
+		"res://kenney/gutter-vertical.glb",
+		"Gutter right",
+		Vector3(9.55, 0.0, 10.55),
+		0.0,
+		Vector3(1.0, 1.8, 1.0),
+		"rust"
+	)
+	kit_prop(
+		"res://kenney/wall-doorway-square.glb",
+		"Entrance frame",
+		Vector3(0.0, 0.0, 11.05),
+		PI,
+		Vector3(1.15, 1.0, 1.0),
+		"rust"
+	)
+	kit_prop(
+		"res://kenney/detail-pipe.glb",
+		"Exterior pipe",
+		Vector3(9.35, 2.4, 10.4),
+		0.0,
+		Vector3(1.0, 1.0, 1.0),
+		"rust"
+	)
+	box("Faded fascia", Vector3(0.0, 3.28, 11.22), Vector3(8.4, 0.22, 0.08), "plaster", false)
+	box("Entrance awning", Vector3(0.0, 2.55, 11.55), Vector3(3.2, 0.08, 1.1), "metal", false)
+	box("Climbing moss", Vector3(-9.7, 0.35, 8.4), Vector3(0.18, 0.7, 1.8), "moss", false)
+	label("NIRVA HALT", Vector3(0.0, 3.28, 11.18), PI, Color(0.78, 0.62, 0.32), 28)
+
+
+func _dress_maintenance() -> void:
+	kit_prop(
+		"res://kenney/factory/machine.glb",
+		"Relay cabinet",
+		Vector3(8.55, 0.0, 10.15),
+		PI,
+		Vector3(0.55, 0.85, 0.45),
+		"metal"
+	)
+	kit_prop(
+		"res://kenney/factory/warning-orange.glb",
+		"HT warning",
+		Vector3(8.7, 0.0, 1.55),
+		-PI / 2.0,
+		Vector3(0.7, 0.7, 0.7),
+		"amber"
+	)
+	kit_prop(
+		"res://kenney/factory/pipe-large.glb",
+		"Service pipe",
+		Vector3(9.15, 2.55, 6.8),
+		0.0,
+		Vector3(0.35, 0.35, 0.9),
+		"rust"
+	)
+	kit_prop(
+		"res://kenney/factory/pipe-large-valve.glb",
+		"Service valve",
+		Vector3(9.15, 2.55, 4.2),
+		0.0,
+		Vector3(0.3, 0.3, 0.3),
+		"metal"
+	)
+	kit_prop(
+		"res://kenney/factory/box-small.glb",
+		"Spare crate",
+		Vector3(6.35, 0.0, 9.55),
+		0.4,
+		Vector3(0.8, 0.8, 0.8),
+		"wood"
+	)
+	kit_prop(
+		"res://kenney/factory/structure-short.glb",
+		"Cable tray",
+		Vector3(9.35, 2.85, 5.5),
+		PI / 2.0,
+		Vector3(0.8, 0.6, 1.6),
+		"metal"
+	)
+	kit_prop(
+		"res://kenney/factory/lever-single.glb",
+		"Isolator",
+		Vector3(8.55, 1.15, 10.15),
+		PI,
+		Vector3(0.7, 0.7, 0.7),
+		"rust"
+	)
+	kit_prop(
+		"res://kenney/factory/screen-panel-small.glb",
+		"Dead panel",
+		Vector3(9.05, 0.0, 1.55),
+		-PI / 2.0,
+		Vector3(0.55, 0.55, 0.35),
+		"off"
+	)
+
+
+func _dress_train(train: Node3D) -> void:
+	# Keep DistantTrain as the tweened root. Hide box silhouette if Kenney cars load.
+	var previous := root
+	root = train
+	var loco := kit_prop(
+		"res://kenney/train/train-diesel-a.glb",
+		"Train03 loco",
+		Vector3(8.0, 0.0, -8.6),
+		PI,
+		Vector3(2.2, 2.2, 2.2),
+		"dark"
+	)
+	var coach := kit_prop(
+		"res://kenney/train/train-electric-city-a.glb",
+		"Train03 coach",
+		Vector3(8.0, 0.0, -15.2),
+		PI,
+		Vector3(2.2, 2.2, 2.2),
+		"dark"
+	)
+	kit_prop(
+		"res://kenney/train/train-connector.glb",
+		"Train03 coupler",
+		Vector3(8.0, 0.35, -11.9),
+		PI,
+		Vector3(2.2, 2.2, 2.2),
+		"rust"
+	)
+	root = previous
+	if loco and coach:
+		for child in train.get_children():
+			if child is MeshInstance3D or child is Label3D:
+				(child as Node3D).visible = false
+
+
+func _monsoon_rain() -> void:
+	# CPU particles stay on Compatibility / mobile; keep the count low.
+	var rain := CPUParticles3D.new()
+	rain.name = "MonsoonRain"
+	rain.amount = 70
+	rain.lifetime = 1.15
+	rain.preprocess = 0.8
+	rain.position = Vector3(0.0, 6.4, -2.0)
+	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain.emission_box_extents = Vector3(11.0, 0.4, 14.0)
+	rain.direction = Vector3(0.12, -1.0, 0.04)
+	rain.spread = 6.0
+	rain.gravity = Vector3(0.0, -18.0, 0.0)
+	rain.initial_velocity_min = 7.0
+	rain.initial_velocity_max = 11.0
+	var streak := BoxMesh.new()
+	streak.size = Vector3(0.012, 0.22, 0.012)
+	rain.mesh = streak
+	rain.material_override = materials["navy"]
+	root.add_child(rain)

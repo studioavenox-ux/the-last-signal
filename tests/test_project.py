@@ -68,6 +68,11 @@ class ProjectSmokeTests(unittest.TestCase):
         self.assertIn('"timetable"', builder)
         self.assertIn('"transcript"', builder)
         self.assertIn('"Track bed", Vector3(8, -0.15, -6.5)', builder)
+        self.assertIn('shape.name = "CollisionShape3D"', builder)
+        self.assertIn(
+            'get_node_or_null("CollisionShape3D")',
+            (ROOT / 'scripts/game.gd').read_text(),
+        )
 
 
 if __name__ == '__main__':
