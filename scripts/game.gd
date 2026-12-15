@@ -39,7 +39,10 @@ var easter
 
 
 func _ready() -> void:
+	_install_boot_diagnostics()
+	_boot_status("BOOT 1/5  •  Building Nirva Halt environment")
 	world = StationBuilder.new().build(self)
+	_boot_status("BOOT 2/5  •  Environment ready; creating player camera")
 	player = PlayerController.new()
 	player.name = "Aarav"
 	player.position = Vector3(0, 0.08, 8.7)
@@ -47,6 +50,7 @@ func _ready() -> void:
 	player.target_changed.connect(_on_target_changed)
 	ui = Hud.new()
 	add_child(ui)
+	_boot_status("BOOT 3/5  •  Touch interface created")
 	ui.begin_requested.connect(start_game)
 	ui.resume_requested.connect(resume_game)
 	ui.restart_requested.connect(restart_game)
@@ -66,9 +70,56 @@ func _ready() -> void:
 	easter.name = "MemeEaster"
 	add_child(easter)
 	easter.setup(world["posters"], audio)
+	_boot_status("BOOT 4/5  •  Audio, story systems, and settings initialized")
 	load_settings()
 	update_objective()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_boot_status(
+		"READY  •  Camera: %s  •  Title UI: %s  •  OS: %s  •  Viewport: %s"
+		% [
+			"ACTIVE" if player.camera.current else "NOT CURRENT",
+			"VISIBLE" if ui.title_screen.visible else "HIDDEN",
+			OS.get_name(),
+			str(get_viewport().get_visible_rect().size)
+		]
+	)
+
+
+func _install_boot_diagnostics() -> void:
+	if not OS.has_feature("debug"):
+		return
+	boot_diag_layer = CanvasLayer.new()
+	boot_diag_layer.name = "BootDiagnostics"
+	boot_diag_layer.layer = 100
+	add_child(boot_diag_layer)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boot_diag_layer.add_child(root)
+	var panel := ColorRect.new()
+	panel.position = Vector2(10, 10)
+	panel.size = Vector2(660, 82)
+	panel.color = Color(0.015, 0.035, 0.045, 0.94)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(panel)
+	boot_diag_label = Label.new()
+	boot_diag_label.position = Vector2(12, 8)
+	boot_diag_label.size = Vector2(540, 66)
+	boot_diag_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	boot_diag_label.add_theme_font_size_override("font_size", 16)
+	boot_diag_label.add_theme_color_override("font_color", Color(0.88, 0.94, 0.92))
+	panel.add_child(boot_diag_label)
+	var hide_button := Button.new()
+	hide_button.position = Vector2(560, 19)
+	hide_button.size = Vector2(88, 44)
+	hide_button.text = "HIDE"
+	panel.add_child(hide_button)
+	hide_button.pressed.connect(func() -> void: boot_diag_layer.visible = false)
+
+
+func _boot_status(message: String) -> void:
+	if boot_diag_label != null:
+		boot_diag_label.text = "THE LAST SIGNAL  /  STARTUP DIAGNOSTICS\n" + message
 
 
 func _process(delta: float) -> void:
