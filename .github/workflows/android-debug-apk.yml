@@ -48,6 +48,10 @@ jobs:
         run: |
           godot --headless --editor --path . --quit
 
+      - name: Run Godot runtime route smoke test
+        run: |
+          godot --headless --path . --script res://tests/runtime_smoke.gd
+
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
