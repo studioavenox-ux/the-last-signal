@@ -1,0 +1,60 @@
+name: Android debug APK
+
+on:
+  push:
+    branches:
+      - build/android-debug-apk-2026-12-15
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    name: Build Android debug APK
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Verify toolchain
+        run: |
+          godot --version
+          java -version
+          test -f /root/debug.keystore
+          test -d /usr/lib/android-sdk
+          test -d "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+
+      - name: Run offline project checks
+        run: |
+          python3 -m unittest discover -s tests -v
+
+      - name: Import project with Godot
+        run: |
+          godot --headless --editor --path . --quit
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android" build/android/THE_LAST_SIGNAL-debug.apk
+          test -s build/android/THE_LAST_SIGNAL-debug.apk
+
+      - name: Validate APK archive, signature, and Android ABIs
+        run: |
+          unzip -tq build/android/THE_LAST_SIGNAL-debug.apk
+          jarsigner -verify -verbose -certs build/android/THE_LAST_SIGNAL-debug.apk
+          unzip -Z1 build/android/THE_LAST_SIGNAL-debug.apk | grep -q '^lib/arm64-v8a/'
+          unzip -Z1 build/android/THE_LAST_SIGNAL-debug.apk | grep -q '^lib/armeabi-v7a/'
+          sha256sum build/android/THE_LAST_SIGNAL-debug.apk
+          du -h build/android/THE_LAST_SIGNAL-debug.apk
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-LAST-SIGNAL-Android-debug-APK
+          path: build/android/THE_LAST_SIGNAL-debug.apk
+          if-no-files-found: error
+          retention-days: 14
