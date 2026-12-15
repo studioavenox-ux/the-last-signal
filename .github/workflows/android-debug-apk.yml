@@ -20,13 +20,19 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Verify toolchain
+      - name: Configure Godot Android toolchain for runner HOME
         run: |
-          godot --version
-          java -version
+          set -eu
+          mkdir -p "$HOME/.local/share/godot" "$HOME/.config/godot"
+          cp -a /root/.local/share/godot/export_templates "$HOME/.local/share/godot/"
+          if [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot/. "$HOME/.config/godot/"
+          fi
           test -f /root/debug.keystore
           test -d /usr/lib/android-sdk
           test -d "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          godot --version
+          java -version
 
       - name: Run offline project checks
         run: |
