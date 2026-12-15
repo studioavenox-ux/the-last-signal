@@ -36,6 +36,8 @@ var volume := 0.65
 var look_scale := 1.0
 var reduce_effects := false
 var easter
+var boot_diag_layer: CanvasLayer
+var boot_diag_label: Label
 
 
 func _ready() -> void:
