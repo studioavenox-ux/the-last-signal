@@ -34,6 +34,12 @@ jobs:
           godot --version
           java -version
 
+      - name: Install Python for repository tests
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3
+          python3 --version
+
       - name: Run offline project checks
         run: |
           python3 -m unittest discover -s tests -v
