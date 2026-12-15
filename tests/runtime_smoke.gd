@@ -146,7 +146,7 @@ func run_route() -> void:
 	require(posters[1].poster_id == "sideeye_dog", "maintenance poster is not the side-eye dog")
 	require(posters[2].poster_id == "sad_cat", "platform poster is not the sad cat")
 	scene.player.position = Vector3(-8.2, 0.08, 8.85)
-	scene.player.rotation.y = -PI / 2.0
+	scene.player.rotation.y = PI / 2.0
 	scene.player.camera.rotation.x = 0.0
 	await process_frame
 	require(posters[0].fired, "waiting-room poster did not fire on look + proximity")
@@ -155,7 +155,7 @@ func run_route() -> void:
 	require(scene.audio.sting_count == 1, "waiting-room poster fired more than once")
 	scene.set_reduce_effects(true)
 	scene.player.position = Vector3(7.0, 0.08, 8.35)
-	scene.player.rotation.y = -PI / 2.0
+	scene.player.rotation.y = PI / 2.0
 	scene.player.camera.rotation.x = 0.0
 	await process_frame
 	require(posters[1].fired, "maintenance poster did not fire while reduced")
